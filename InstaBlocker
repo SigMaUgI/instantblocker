@@ -1,0 +1,336 @@
+--// FTX Insta Blocker
+--// Click any player to immediately open Roblox's Block Player prompt.
+
+local Players = game:GetService("Players")
+local StarterGui = game:GetService("StarterGui")
+local TweenService = game:GetService("TweenService")
+local UserInputService = game:GetService("UserInputService")
+
+local LocalPlayer = Players.LocalPlayer
+
+-- Remove old UI
+local old = game:GetService("CoreGui"):FindFirstChild("FTXInstaBlocker")
+if old then
+	old:Destroy()
+end
+
+local ScreenGui = Instance.new("ScreenGui")
+ScreenGui.Name = "FTXInstaBlocker"
+ScreenGui.ResetOnSpawn = false
+ScreenGui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
+
+pcall(function()
+	ScreenGui.Parent = game:GetService("CoreGui")
+end)
+
+if not ScreenGui.Parent then
+	ScreenGui.Parent = LocalPlayer:WaitForChild("PlayerGui")
+end
+
+-- Main menu
+local Main = Instance.new("Frame")
+Main.Name = "Main"
+Main.Size = UDim2.new(0, 320, 0, 410)
+Main.Position = UDim2.new(0.5, -160, 0.5, -205)
+Main.BackgroundColor3 = Color3.fromRGB(13, 13, 16)
+Main.BorderSizePixel = 0
+Main.Parent = ScreenGui
+
+local MainCorner = Instance.new("UICorner")
+MainCorner.CornerRadius = UDim.new(0, 14)
+MainCorner.Parent = Main
+
+local Stroke = Instance.new("UIStroke")
+Stroke.Thickness = 2
+Stroke.Color = Color3.fromRGB(255, 166, 0)
+Stroke.Transparency = 0.15
+Stroke.Parent = Main
+
+-- Top bar
+local Top = Instance.new("Frame")
+Top.Size = UDim2.new(1, 0, 0, 55)
+Top.BackgroundColor3 = Color3.fromRGB(19, 19, 23)
+Top.BorderSizePixel = 0
+Top.Parent = Main
+
+local TopCorner = Instance.new("UICorner")
+TopCorner.CornerRadius = UDim.new(0, 14)
+TopCorner.Parent = Top
+
+local FixBottom = Instance.new("Frame")
+FixBottom.Size = UDim2.new(1, 0, 0, 14)
+FixBottom.Position = UDim2.new(0, 0, 1, -14)
+FixBottom.BackgroundColor3 = Top.BackgroundColor3
+FixBottom.BorderSizePixel = 0
+FixBottom.Parent = Top
+
+local Title = Instance.new("TextLabel")
+Title.Size = UDim2.new(1, -55, 0, 28)
+Title.Position = UDim2.new(0, 16, 0, 7)
+Title.BackgroundTransparency = 1
+Title.Text = "FTX INSTA BLOCKER"
+Title.TextColor3 = Color3.fromRGB(255, 190, 35)
+Title.Font = Enum.Font.GothamBold
+Title.TextSize = 18
+Title.TextXAlignment = Enum.TextXAlignment.Left
+Title.Parent = Top
+
+local Subtitle = Instance.new("TextLabel")
+Subtitle.Size = UDim2.new(1, -55, 0, 17)
+Subtitle.Position = UDim2.new(0, 16, 0, 32)
+Subtitle.BackgroundTransparency = 1
+Subtitle.Text = "Click a player to block"
+Subtitle.TextColor3 = Color3.fromRGB(155, 155, 165)
+Subtitle.Font = Enum.Font.Gotham
+Subtitle.TextSize = 11
+Subtitle.TextXAlignment = Enum.TextXAlignment.Left
+Subtitle.Parent = Top
+
+-- Close
+local Close = Instance.new("TextButton")
+Close.Size = UDim2.new(0, 34, 0, 34)
+Close.Position = UDim2.new(1, -44, 0, 10)
+Close.BackgroundColor3 = Color3.fromRGB(32, 32, 38)
+Close.Text = "×"
+Close.TextColor3 = Color3.fromRGB(230, 230, 230)
+Close.Font = Enum.Font.GothamBold
+Close.TextSize = 22
+Close.AutoButtonColor = false
+Close.Parent = Top
+
+Instance.new("UICorner", Close).CornerRadius = UDim.new(0, 9)
+
+-- Reopen button
+local OpenButton = Instance.new("TextButton")
+OpenButton.Size = UDim2.new(0, 120, 0, 38)
+OpenButton.Position = UDim2.new(0, 15, 0.5, -19)
+OpenButton.BackgroundColor3 = Color3.fromRGB(20, 20, 24)
+OpenButton.Text = "FTX BLOCKER"
+OpenButton.TextColor3 = Color3.fromRGB(255, 185, 30)
+OpenButton.Font = Enum.Font.GothamBold
+OpenButton.TextSize = 13
+OpenButton.AutoButtonColor = false
+OpenButton.Visible = false
+OpenButton.Parent = ScreenGui
+
+Instance.new("UICorner", OpenButton).CornerRadius = UDim.new(0, 10)
+
+local OpenStroke = Instance.new("UIStroke")
+OpenStroke.Thickness = 1.5
+OpenStroke.Color = Color3.fromRGB(255, 165, 0)
+OpenStroke.Parent = OpenButton
+
+Close.MouseButton1Click:Connect(function()
+	Main.Visible = false
+	OpenButton.Visible = true
+end)
+
+OpenButton.MouseButton1Click:Connect(function()
+	Main.Visible = true
+	OpenButton.Visible = false
+end)
+
+-- Player count
+local PlayerCount = Instance.new("TextLabel")
+PlayerCount.Size = UDim2.new(1, -28, 0, 25)
+PlayerCount.Position = UDim2.new(0, 14, 0, 65)
+PlayerCount.BackgroundTransparency = 1
+PlayerCount.TextColor3 = Color3.fromRGB(200, 200, 205)
+PlayerCount.Font = Enum.Font.GothamMedium
+PlayerCount.TextSize = 12
+PlayerCount.TextXAlignment = Enum.TextXAlignment.Left
+PlayerCount.Parent = Main
+
+-- Scroller
+local Scroll = Instance.new("ScrollingFrame")
+Scroll.Size = UDim2.new(1, -28, 1, -108)
+Scroll.Position = UDim2.new(0, 14, 0, 94)
+Scroll.BackgroundTransparency = 1
+Scroll.BorderSizePixel = 0
+Scroll.ScrollBarThickness = 3
+Scroll.ScrollBarImageColor3 = Color3.fromRGB(255, 170, 20)
+Scroll.AutomaticCanvasSize = Enum.AutomaticSize.Y
+Scroll.CanvasSize = UDim2.new()
+Scroll.Parent = Main
+
+local Layout = Instance.new("UIListLayout")
+Layout.Padding = UDim.new(0, 7)
+Layout.SortOrder = Enum.SortOrder.LayoutOrder
+Layout.Parent = Scroll
+
+-- Dragging
+do
+	local dragging = false
+	local dragInput
+	local dragStart
+	local startPos
+
+	Top.InputBegan:Connect(function(input)
+		if input.UserInputType == Enum.UserInputType.MouseButton1
+			or input.UserInputType == Enum.UserInputType.Touch then
+
+			dragging = true
+			dragStart = input.Position
+			startPos = Main.Position
+
+			input.Changed:Connect(function()
+				if input.UserInputState == Enum.UserInputState.End then
+					dragging = false
+				end
+			end)
+		end
+	end)
+
+	Top.InputChanged:Connect(function(input)
+		if input.UserInputType == Enum.UserInputType.MouseMovement
+			or input.UserInputType == Enum.UserInputType.Touch then
+			dragInput = input
+		end
+	end)
+
+	UserInputService.InputChanged:Connect(function(input)
+		if input == dragInput and dragging then
+			local delta = input.Position - dragStart
+
+			Main.Position = UDim2.new(
+				startPos.X.Scale,
+				startPos.X.Offset + delta.X,
+				startPos.Y.Scale,
+				startPos.Y.Offset + delta.Y
+			)
+		end
+	end)
+end
+
+local function promptBlock(player)
+	if not player or player == LocalPlayer then
+		return
+	end
+
+	-- No artificial wait/delay.
+	local success = pcall(function()
+		StarterGui:SetCore("PromptBlockPlayer", player)
+	end)
+
+	if not success then
+		warn("FTX Insta Blocker: Roblox block prompt could not be opened.")
+	end
+end
+
+local function makePlayerButton(player)
+	if player == LocalPlayer then
+		return
+	end
+
+	local Button = Instance.new("TextButton")
+	Button.Name = tostring(player.UserId)
+	Button.Size = UDim2.new(1, -4, 0, 52)
+	Button.BackgroundColor3 = Color3.fromRGB(24, 24, 29)
+	Button.BorderSizePixel = 0
+	Button.Text = ""
+	Button.AutoButtonColor = false
+	Button.Parent = Scroll
+
+	local Corner = Instance.new("UICorner")
+	Corner.CornerRadius = UDim.new(0, 10)
+	Corner.Parent = Button
+
+	local Name = Instance.new("TextLabel")
+	Name.Size = UDim2.new(1, -85, 0, 22)
+	Name.Position = UDim2.new(0, 13, 0, 6)
+	Name.BackgroundTransparency = 1
+	Name.Text = player.DisplayName
+	Name.TextColor3 = Color3.fromRGB(240, 240, 245)
+	Name.Font = Enum.Font.GothamBold
+	Name.TextSize = 13
+	Name.TextXAlignment = Enum.TextXAlignment.Left
+	Name.Parent = Button
+
+	local Username = Instance.new("TextLabel")
+	Username.Size = UDim2.new(1, -85, 0, 17)
+	Username.Position = UDim2.new(0, 13, 0, 29)
+	Username.BackgroundTransparency = 1
+	Username.Text = "@" .. player.Name
+	Username.TextColor3 = Color3.fromRGB(135, 135, 145)
+	Username.Font = Enum.Font.Gotham
+	Username.TextSize = 11
+	Username.TextXAlignment = Enum.TextXAlignment.Left
+	Username.Parent = Button
+
+	local BlockText = Instance.new("TextLabel")
+	BlockText.Size = UDim2.new(0, 65, 0, 28)
+	BlockText.Position = UDim2.new(1, -75, 0.5, -14)
+	BlockText.BackgroundColor3 = Color3.fromRGB(50, 28, 25)
+	BlockText.Text = "BLOCK"
+	BlockText.TextColor3 = Color3.fromRGB(255, 112, 80)
+	BlockText.Font = Enum.Font.GothamBold
+	BlockText.TextSize = 10
+	BlockText.Parent = Button
+
+	Instance.new("UICorner", BlockText).CornerRadius = UDim.new(0, 8)
+
+	Button.MouseEnter:Connect(function()
+		TweenService:Create(
+			Button,
+			TweenInfo.new(0.12),
+			{BackgroundColor3 = Color3.fromRGB(34, 34, 40)}
+		):Play()
+	end)
+
+	Button.MouseLeave:Connect(function()
+		TweenService:Create(
+			Button,
+			TweenInfo.new(0.12),
+			{BackgroundColor3 = Color3.fromRGB(24, 24, 29)}
+		):Play()
+	end)
+
+	Button.MouseButton1Click:Connect(function()
+		promptBlock(player)
+	end)
+end
+
+local function refresh()
+	for _, child in ipairs(Scroll:GetChildren()) do
+		if child:IsA("TextButton") then
+			child:Destroy()
+		end
+	end
+
+	local count = 0
+
+	for _, player in ipairs(Players:GetPlayers()) do
+		if player ~= LocalPlayer then
+			count += 1
+			makePlayerButton(player)
+		end
+	end
+
+	PlayerCount.Text =
+		"PLAYERS IN SERVER  •  " .. tostring(count)
+end
+
+Players.PlayerAdded:Connect(function()
+	refresh()
+end)
+
+Players.PlayerRemoving:Connect(function()
+	task.defer(refresh)
+end)
+
+refresh()
+
+-- Animated orange/yellow border
+task.spawn(function()
+	while ScreenGui.Parent do
+		local t = os.clock()
+
+		local r = 255
+		local g = math.floor(150 + ((math.sin(t * 2) + 1) / 2) * 80)
+
+		Stroke.Color = Color3.fromRGB(r, g, 20)
+		OpenStroke.Color = Stroke.Color
+
+		task.wait(0.03)
+	end
+end)
